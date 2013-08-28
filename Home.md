@@ -1,6 +1,7 @@
 ### Wiki contents
 * [[Tutorial]]
 * [[Infrastructure Specification]]
+* [[Bonding vs. Team driver features]]
 
 ### License, Source
  * libteam is licensed under the LGPL, version 2.1+
