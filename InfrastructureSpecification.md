@@ -106,7 +106,7 @@ In case of point 4. and 5. Netlink multicast facility is used so multiple usersp
 
 _teamnl_ uses libteam and provides a wrapper for Team device Netlink communication.
 
-For a detailed list and descriptions of _teamnl_ command line parameters, please see the appropriate manpage (_man 8 teamnl_).
+For a detailed list and descriptions of _teamnl_ command line parameters, please see the appropriate manpage _(man 8 teamnl)_.
 
 ### Driver
 
@@ -187,7 +187,7 @@ enhanced to suit other needs.
 
 This is the major part of the project. If possible, it is very much preferred to implement features in _teamd_ rather than in Team driver. _teamd_ can be looked at as the "puppeteer" whereas teamdev is its "puppet". 
 
-For detailed list and descriptions of _teamd_ command line parameters, please see the appropriate manpage (_man 8 teamd_).
+For detailed list and descriptions of _teamd_ command line parameters, please see the appropriate manpage _(man 8 teamd)_.
 
 _teamd_ takes care of teamdev (Team driver instance) creation and deletion. _teamdev_ is created during _teamd_ start and it's destroyed before _teamd_ terminates. The name of teamdev (for example _team0_) is specified in the config file. More about config will be said later in the text.
 
@@ -260,13 +260,13 @@ There is a plan to extend this interface with more methods in the future. Also t
 
 _teamdctl_ provides a wrapper for control API using it to monitor and control _teamd_ runtime. It wraps the API methods 1:1.
 
-For a detailed list and descriptions of _teamdctl_ command line parameters, please see the appropriate manpage (_man 8 teamdctl_).
+For a detailed list and descriptions of _teamdctl_ command line parameters, please see the appropriate manpage _(man 8 teamdctl)_.
 
 #### Config
 
 _teamd_ is configured using JSON config string. This can be passed to _teamd_ either on the command line or in a file. JSON format was chosen because it's easy to specify (and parse) hierarchic configurations using it.
 
-Example _teamd_ config (_teamd1.conf_):
+Example _teamd_ config _(teamd1.conf)_:
 ```
 {
         "device":       "team0",
@@ -303,7 +303,7 @@ Example _teamd_ config (_teamd1.conf_):
 
 The config is pretty much self-explanatory. Only _link_watch_ sections might look confusing. So in this example, the default link-watch is _nsna_ping_, setup to send NAs (Neighbour Advertisements) every 200 milliseconds. Maximum number of missed replies is 15. If more replies are missed, link is then considered as down. Ports _eth1_ and _eth2_ specify their own link-watchers.
 
-Another example of _teamd_ config (_teamd2.conf_):
+Another example of _teamd_ config _(teamd2.conf)_:
 ```
 {
         "device": "team0",
@@ -320,7 +320,7 @@ Another example of _teamd_ config (_teamd2.conf_):
 
 In this example the _tx_hash_ section is worth mentioning. It specifies what parts of skb should be used to compute the hash.
 
-For a detailed list and descriptions of available config options, please see the appropriate manpage (_man 8 teamd.conf_).
+For a detailed list and descriptions of available config options, please see the appropriate manpage _(man 8 teamd.conf)_.
 
 #### Example
 
