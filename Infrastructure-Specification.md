@@ -236,8 +236,6 @@ The following runners can be used (Team driver modes are stated in parenthesis):
 * _loadbalance_ (_loadbalance_) - To do passive load balancing, runner only setups BPF hash function which will determine port for skb transmit. To do active load balancing, runner moves hashes among available ports trying to reach a perfect balance. _lb_hash_stats_ array option is used to get statistics. _lb_tx_hash_to_port_mapping_ array option is used to map hashes to TX port.
 * _lacp_ (_loadbalance_) - Implements 802.3ad LACP protocol. Can use TX port selection which is used either in _hash_ or _loadbalance_ runner.
 
-There is a plan for the last three runners to use the link-watch facility as well and to enable and disable ports according to link states.
-
 ##### _teamd control API_
 
 Teamd provides possibility to be controlled via control API. This is implemented by D-Bus and Unix socket.
