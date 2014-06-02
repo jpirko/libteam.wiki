@@ -17,7 +17,7 @@ to be coming from _team0_. More info about this later in the text.
 
 The Team project consists of several parts. Some of them are essential, some of them are optional.
 
-#### Driver
+##### _Driver_
 A very important part is the Team kernel driver (referred to as "driver" in the text). The driver is part of the Linux Kernel (since version 3.3). Although it is designed to be very slim, it has the key role in the project. Its motivation is to implement all things
 "which should be done fast", mainly transmit and receive packet (skbs) flows. The
 motto is: "If something can be done in userspace, do it in userspace". To avoid confusion I want
@@ -28,7 +28,7 @@ set up or change the driver behaviour and to get events (like port state changes
 The driver on its own has no logic. It does not decide the behaviour on its own. That is the job of the
 userpace application.
 
-#### Lib
+##### _Lib_
 Another very important part is the Libteam lib (referred to as "lib" in the text).
 This lib is a part of the Libteam project. This lib uses libnl and its primary purpose is to do userspace wrapping of Team Netlink communication.
 The user does not have to know anything about
@@ -42,7 +42,7 @@ a port etc., to get or set hardware addresses of network interfaces, etc.
 Note that it is not absolutely necessary to use this lib. An application can do the implementation of Team Netlink API client side 
 on its own. But that is not recommended. An application which wants to communicate with the Team driver should use this lib.
 
-#### teamd
+##### _teamd_
 
 _teamd_ stands for "Team daemon". _teamd_ is an application which is a part of the Libteam project and it
 uses Libteam lib. It runs as a daemon and one instance of _teamd_ works with one instance of Team driver
