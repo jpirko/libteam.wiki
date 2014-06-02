@@ -102,7 +102,7 @@ There are the following cases in which messages are sent:
 
 In case of point 4. and 5. Netlink multicast facility is used so multiple userspace apps can get the message. Applications can therefore monitor possible changes other applications are performing.
 
-#### teamnl
+##### _teamnl_
 
 _teamnl_ uses libteam and provides a wrapper for Team device Netlink communication.
 
@@ -138,7 +138,7 @@ On the receive side, the Team driver uses _rx_handler_ hook in net core rx proce
 
 The pressure is put on achieving the best possible performance. Therefore fast path (skb transmit and receive paths) are lockless (only using RCU). Also, data are put into memory to achieve maximum locality and minimum pointer dereferences.
 
-#### Options
+##### _Options_
 
 An option infrastructure is necessary for modular and transparent work with driver options. It separates the code so the actual option holder does not have to know anything about Netlink and Team Netlink core does not have to know anything about option values. The main part is _option object_. This object contains the name of the option, its type, the function for getting an option value (getter), the option for setting an option value (setter), etc. This object is registered to _option facility_. The facility then creates _option object instance_ with a reference to the originating option object. This instance is after that being used by Team Netlink core. In Team Netlink messages, each option instance has own option item.
 
@@ -151,7 +151,7 @@ There are two specialties which extend options. The first one is the per-port op
 The second one is the array option. This is similar to the per-port option, only the number of instances is set to option object before registration. Each option instance is indexed as if it was in an array.
 
 
-#### Modes
+##### _Modes_
 
 Modes are implemented as separate modules. Team core exposes _mode_ string option by which userspace application can set desired mode by its name.
 Modes implement handlers which are called from Team core. These handlers defines the behaviour:
@@ -209,7 +209,7 @@ _teamd_ is designed to be a single-process, single-thread application. Currently
 This results in much simpler code. All the runtime work is done in main-loop. So whatever runner or
 link-watcher any other component needs to do on their own (like periodic work or socket data receive) they must use main-loop infrastructure to do so.
 
-#### Link-watchers
+##### _Link-watchers_
 
 Link-watchers serve for link monitoring purposes. Depending on the particular type they use different methods to find out if a port is capable of data transfers. In other words "if the link is up".
 
@@ -222,7 +222,7 @@ Either one link-watch is set for all ports or each port can have its own link-wa
 
 User can also specify multiple link-watchers used at the same time. In that case, link is up if any of the link-watchers reports the link up.
 
-#### Runners
+##### _Runners_
 
 Runners determine the behaviour of the Team device. They operate using the kernel Team mode they want.
 Runners watch for port link state changes (propagated by the selected link-watch) and react to that. They may implement other functionality as well.
@@ -238,7 +238,7 @@ The following runners can be used (Team driver modes are stated in parenthesis):
 
 There is a plan for the last three runners to use the link-watch facility as well and to enable and disable ports according to link states.
 
-#### teamd control API
+##### _teamd control API_
 
 Teamd provides possibility to be controlled via control API. This is implemented by D-Bus and Unix socket.
 
@@ -257,13 +257,13 @@ Following methods are supported:
 
 There is a plan to extend this interface with more methods in the future. Also there is an idea to extend the API so it would be able to implement a runner as an outside application communicating with _teamd_ over control API.
 
-#### teamdclt
+##### _teamdclt_
 
 _teamdctl_ provides a wrapper for control API using it to monitor and control _teamd_ runtime. It wraps the API methods 1:1.
 
 For a detailed list and descriptions of _teamdctl_ command line parameters, please see the appropriate manpage _(man 8 teamdctl)_.
 
-#### Config
+##### _Config_
 
 _teamd_ is configured using JSON config string. This can be passed to _teamd_ either on the command line or in a file. JSON format was chosen because it's easy to specify (and parse) hierarchic configurations using it.
 
@@ -323,7 +323,7 @@ In this example the _tx_hash_ section is worth mentioning. It specifies what par
 
 For a detailed list and descriptions of available config options, please see the appropriate manpage _(man 8 teamd.conf)_.
 
-#### Example
+##### _Example_
 
 ```
 # ip link
