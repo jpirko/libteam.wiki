@@ -251,6 +251,7 @@ Following methods are supported:
 * _PortAdd(String port_devname)_ - Adds port to teamdev.
 * _PortRemove(String port_devname)_ - Removes port from teamdev.
 * _PortConfigUpdate(String port_devname, String port_config)_ - Updates config for a given port. Port config is sub-config of _teamd_ JSON config for one port.
+* _PortConfigDump(String port_devname)_ - Dumps config for a given port. Port config is sub-config of _teamd_ JSON config for one port.
 * _StateItemValueGet(String state_item_path)_ - Finds state item in state tree and returns its value.
 * _StateItemValueSet(String state_item_path, String value)_ - Finds state item in state tree and sets its value by _value_ parameter.
 
