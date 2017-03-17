@@ -3,14 +3,14 @@
 The purpose of the Team project is to provide a mechanism to team multiple NICs (ports) into one
 logical one (teamdev) at L2 layer. The process is called "channel bonding", "Ethernet bonding", "channel teaming",
 "link aggregation", etc. This is already implemented in the Linux kernel by the bonding driver. The main thing to
-realize is that the Team driver project is not trying to replicate or mimic the bonding driver. What it does
+realize is that the Team project is not trying to replicate or mimic the bonding driver. What it does
 is solve the same problem using a different approach. Therefore, for example, the way Team is
 configured differs dramatically from the way bonding is. Team has many advantages over Bonding.
 These will be described later in this text.
 
-An example setup might look like this. Team driver instance is netdev called _team0_.
+An example setup might look like this. Team softdev Linux driver instance is netdev called _team0_.
 It has two ports: _eth0_ and _eth1_. _team0_ has an assigned IP address X. Note that _eth0_ and _eth1_ do not have an IP assigned.
-It would not make sense because as a part of _team0_, the Team driver collects all received traffic and "changes" it so that it appears
+It would not make sense because as a part of _team0_, the Team softdev Linux driver collects all received traffic and "changes" it so that it appears
 to be coming from _team0_. More info about this later in the text.
 
 ### Team project parts (basic descriptions)
@@ -23,7 +23,7 @@ A very important part is the Team kernel driver (referred to as "driver" in the 
 motto is: "If something can be done in userspace, do it in userspace". To avoid confusion I want
 to emphasize the fact that skbs do not leave kernel space, they are not copied to userspace.
 It would make no sense to do so and also it would dramatically slow down the skb processing.
-Team driver also provides Team Netlink API. This interface is implemented using Generic Netlink and provides an ability for userspace to
+Team softdev Linux driver also provides Team Netlink API. This interface is implemented using Generic Netlink and provides an ability for userspace to
 set up or change the driver behaviour and to get events (like port state changes, etc) from the driver.
 The driver on its own has no logic. It does not decide the behaviour on its own. That is the job of the
 userpace application.
@@ -36,16 +36,16 @@ the Netlink API. The user only calls the provided function and the lib takes car
 Netlink messages. All messages coming from the driver are cached so when the user requests some data, there is no need to send and receive any messages.
 
 Also, the lib wraps-up RT Netlink messages (such as newlink, dellink etc.).
-These are exported to the user to provide a possibility to create or delete a Team driver instance, to add or remove
+These are exported to the user to provide a possibility to create or delete a Team softdev Linux driver instance, to add or remove
 a port etc., to get or set hardware addresses of network interfaces, etc.
 
 Note that it is not absolutely necessary to use this lib. An application can do the implementation of Team Netlink API client side 
-on its own. But that is not recommended. An application which wants to communicate with the Team driver should use this lib.
+on its own. But that is not recommended. An application which wants to communicate with the Team softdev Linux driver should use this lib.
 
 ##### _teamd_
 
 _teamd_ stands for "Team daemon". _teamd_ is an application which is a part of the Libteam project and it
-uses Libteam lib. It runs as a daemon and one instance of _teamd_ works with one instance of Team driver
+uses Libteam lib. It runs as a daemon and one instance of _teamd_ works with one instance of Team softdev Linux driver
 (one team netdev, for example _team0_). The purpose is to implement various logic of Team's behaviour. From the most basic
 ones such as round-robin, to more complex such as active-backup and load-balancing. The logic is implemented in _teamd_ parts
 called "runners". More about runners can be found later in the text.
@@ -126,15 +126,15 @@ Also, the _ip_ utility can be used to add or remove ports like this:
 # ip link set eth0 nomaster
 ```
 
-The Team driver uses the netdevice notification facility to catch events happening on ports in order to be able to perform necessary
+The Team softdev Linux driver uses the netdevice notification facility to catch events happening on ports in order to be able to perform necessary
 actions in reaction to that. Events such as port link change, port disappearance and so on.
 When an instance of Team is created (call it for example team0) it looks like any other network device. So one can perform any action on it as if it was an ordinary network device (assign an IP addresses, use it in iptables rules, etc.).
 The difference is that it is not by itself able to receive or transmit skbs. It uses other network devices
 (typically ones representing real NICs) to do that.
 
-Notice what happens when net core asks a Team driver instance (called teamdev in the text) to transmit a skb. In an ordinary driver for a real NIC, skb is pushed into HW and HW does the transmit. In the Team driver, the chosen port-selection algorithm (see Team modes later in the text) selects one port best suited for the skb transmit at a time. This port netdevice is then asked to transmit skb. This process is transparent for net core and for port netdevice as well.
+Notice what happens when net core asks a Team softdev Linux driver instance (called teamdev in the text) to transmit a skb. In an ordinary driver for a real NIC, skb is pushed into HW and HW does the transmit. In the Team softdev Linux driver, the chosen port-selection algorithm (see Team modes later in the text) selects one port best suited for the skb transmit at a time. This port netdevice is then asked to transmit skb. This process is transparent for net core and for port netdevice as well.
 
-On the receive side, the Team driver uses _rx_handler_ hook in net core rx procedure to intercept incoming skbs. The same hook is used by bonding, bridging, macvlan and openvswitch. Using this hook, the Team driver changes the skb so it looks as if it came from the teamdev (the one who owns the originating port netdevice). Net core code executed after that thinks that the skb actually came from the teamdev.
+On the receive side, the Team softdev Linux driver uses _rx_handler_ hook in net core rx procedure to intercept incoming skbs. The same hook is used by bonding, bridging, macvlan and openvswitch. Using this hook, the Team softdev Linux driver changes the skb so it looks as if it came from the teamdev (the one who owns the originating port netdevice). Net core code executed after that thinks that the skb actually came from the teamdev.
 
 The pressure is put on achieving the best possible performance. Therefore fast path (skb transmit and receive paths) are lockless (only using RCU). Also, data are put into memory to achieve maximum locality and minimum pointer dereferences.
 
@@ -185,17 +185,17 @@ enhanced to suit other needs.
 
 ### teamd
 
-This is the major part of the project. If possible, it is very much preferred to implement features in _teamd_ rather than in Team driver. _teamd_ can be looked at as the "puppeteer" whereas teamdev is its "puppet". 
+This is the major part of the project. If possible, it is very much preferred to implement features in _teamd_ rather than in Team softdev Linux driver. _teamd_ can be looked at as the "puppeteer" whereas teamdev is its "puppet". 
 
 For detailed list and descriptions of _teamd_ command line parameters, please see the appropriate manpage _(man 8 teamd)_.
 
-_teamd_ takes care of teamdev (Team driver instance) creation and deletion. _teamdev_ is created during _teamd_ start and it's destroyed before _teamd_ terminates. The name of teamdev (for example _team0_) is specified in the config file. More about config will be said later in the text.
+_teamd_ takes care of teamdev (Team softdev Linux driver instance) creation and deletion. _teamdev_ is created during _teamd_ start and it's destroyed before _teamd_ terminates. The name of teamdev (for example _team0_) is specified in the config file. More about config will be said later in the text.
 
 The core of _teamd_ take care of the following:
 
 * Config parsing.
 * Daemon forking and related things like _PID_ creation, signals etc. This might not be needed for systems running _systemd_ but _teamd_ should also be able to run on other systems as well.
-* Team driver instance creation and deletion.
+* Team softdev Linux driver instance creation and deletion.
 * Libteam lib communication initialization.
 * Providing main-loop infrastructure for registering file descriptor or time oriented watchers and handlers.
 * Initialization of event machine.
@@ -227,7 +227,7 @@ User can also specify multiple link-watchers used at the same time. In that case
 Runners determine the behaviour of the Team device. They operate using the kernel Team mode they want.
 Runners watch for port link state changes (propagated by the selected link-watch) and react to that. They may implement other functionality as well.
 
-The following runners can be used (Team driver modes are stated in parenthesis):
+The following runners can be used (Team softdev Linux driver modes are stated in parenthesis):
 
 * _broadcast_ (_broadcast_) - Does almost nothing because it only says to put teamdev into _broadcast_ mode.
 * _roundrobin_ (_roundrobin_) - Does almost nothing because it only says to put teamdev into _roundrobin_ mode.
